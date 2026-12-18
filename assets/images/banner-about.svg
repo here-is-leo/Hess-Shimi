@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+<rect width="900" height="680" fill="#F2F6EE"/>
+<defs><pattern id="d" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(21,128,61,.14)"/></pattern></defs>
+<rect width="900" height="680" fill="url(#d)"/>
+<g transform="translate(335,225) scale(1.3)" fill="none" stroke="#15803D" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"><path d="M60 150 V95 L95 115 V95 L130 115 V95 L165 115 V150 Z"/><rect x="70" y="120" width="14" height="14"/><rect x="100" y="120" width="14" height="14"/><rect x="130" y="120" width="14" height="14"/><rect x="150" y="55" width="10" height="40"/><rect x="165" y="40" width="10" height="55"/></g>
+<g><rect x="24" y="602" rx="8" width="172" height="44" fill="#BEDE00"/>
+<text x="42" y="631" font-family="Tahoma,Arial" font-size="19" font-weight="bold" fill="#0E2E1C">&#x62a;&#x635;&#x648;&#x64a;&#x631; &#x645;&#x648;&#x642;&#x62a;</text></g>
+</svg>

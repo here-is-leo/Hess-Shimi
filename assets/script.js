@@ -26,7 +26,6 @@
     price:   { fa: 'استعلام قیمت', en: 'Price inquiry' },
     bulk:    { fa: 'خرید عمده', en: 'Bulk purchase' },
     agency:  { fa: 'درخواست نمایندگی فروش', en: 'Distribution & agency request' },
-    oem:     { fa: 'تولید با برند اختصاصی (OEM)', en: 'Private label (OEM)' },
     export:  { fa: 'همکاری صادراتی', en: 'Export partnership' },
     other:   { fa: 'سایر موارد', en: 'Other' }
   };
@@ -38,7 +37,11 @@
     hand:     { fa: 'مایع دستشویی', en: 'Hand wash liquid' },
     bleach:   { fa: 'سفیدکننده', en: 'Bleach' },
     descale:  { fa: 'جرم‌گیر', en: 'Descaler' },
-    custom:   { fa: 'محصولات سفارشی / OEM', en: 'Custom / OEM products' },
+    glass:    { fa: 'شیشه‌شور', en: 'Glass cleaner' },
+    shampoo:  { fa: 'شامپو', en: 'Shampoo' },
+    drain:    { fa: 'لوله‌بازکن', en: 'Drain opener' },
+    multi:    { fa: 'چندمنظوره', en: 'Multi-purpose cleaner' },
+    industrial: { fa: 'شوینده صنعتی', en: 'Industrial detergent' },
     xmas:     { fa: 'محصولات زیربرند XMAS', en: 'XMAS sub-brand products' }
   };
 
@@ -46,7 +49,6 @@
     '':       { fa: 'انتخاب کنید…', en: 'Select…' },
     bulk:     { fa: 'خرید عمده', en: 'Bulk purchase' },
     agency:   { fa: 'نمایندگی و توزیع', en: 'Distribution & agency' },
-    oem:      { fa: 'تولید با برند اختصاصی (OEM)', en: 'Private label (OEM)' },
     export:   { fa: 'همکاری صادراتی', en: 'Export partnership' },
     visit:    { fa: 'بازدید از کارخانه', en: 'Plant visit' },
     other:    { fa: 'سایر موارد', en: 'Other' }
@@ -250,24 +252,58 @@
     updateSpy();
   }
 
-  /* ============ Product filter (products page) ============ */
+  /* ============ Product filter (products page — categorization v2) ============ */
   var filterBtns = document.querySelectorAll('[data-filter]');
   var prodCards = document.querySelectorAll('.prod-card[data-category]');
+  var resultsEl = document.getElementById('filterResults');
+  var emptyEl = document.getElementById('emptyState');
+  var FA_DIGITS = { '0': '۰', '1': '۱', '2': '۲', '3': '۳', '4': '۴', '5': '۵', '6': '۶', '7': '۷', '8': '۸', '9': '۹' };
+
+  function toFaDigits(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return FA_DIGITS[d]; });
+  }
+
+  function applyFilter(cat) {
+    var visible = 0;
+    prodCards.forEach(function (card) {
+      var match = cat === 'all' || card.getAttribute('data-category') === cat;
+      card.classList.toggle('is-hidden', !match);
+      if (match) { visible++; }
+    });
+    if (resultsEl) {
+      var fa = resultsEl.querySelector('[lang="fa"]');
+      var en = resultsEl.querySelector('[lang="en"]');
+      if (fa) { fa.textContent = 'نمایش ' + toFaDigits(visible) + ' از ' + toFaDigits(prodCards.length) + ' محصول'; }
+      if (en) { en.textContent = 'Showing ' + visible + ' of ' + prodCards.length + ' products'; }
+    }
+    if (emptyEl) {
+      emptyEl.classList.toggle('is-shown', visible === 0);
+    }
+  }
+
   if (filterBtns.length && prodCards.length) {
     filterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var cat = btn.getAttribute('data-filter');
+        /* keep chip + rail card with the same category in sync */
         filterBtns.forEach(function (b) {
-          var active = b === btn;
+          var active = b.getAttribute('data-filter') === cat;
           b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (b.hasAttribute('aria-pressed')) {
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
         });
-        prodCards.forEach(function (card) {
-          var match = cat === 'all' || card.getAttribute('data-category') === cat;
-          card.classList.toggle('is-hidden', !match);
-        });
+        applyFilter(cat);
+        /* clicking a category rail card also focuses the product grid */
+        if (btn.classList.contains('cat-card') && document.getElementById('products')) {
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.getElementById('products').scrollIntoView({
+            behavior: reduce ? 'auto' : 'smooth', block: 'start'
+          });
+        }
       });
     });
+    applyFilter('all');
   }
 
   /* ============ Cross-page inquiry prefill ============ */
@@ -471,10 +507,15 @@
     var faDigitsCount = '۰۱۲۳۴۵۶۷۸۹';
     function toFa(s){ return String(s).replace(/[0-9]/g, function(d){ return faDigitsCount[+d]; }); }
     function parseTarget(b) {
-      var raw = (b.textContent || '').trim();
+      /* animate only the visible language span — keep the bilingual markup intact */
+      var faSpan = b.querySelector('[lang="fa"]');
+      var enSpan = b.querySelector('[lang="en"]');
+      var active = (document.documentElement.lang === 'en' && enSpan) ? enSpan : (faSpan || enSpan || b);
+      var raw = (active.textContent || '').trim();
       var en = raw.replace(/[۰-۹]/g, function(d){ return String(faDigits.indexOf(d)); });
       var num = parseInt(en, 10);
-      return isNaN(num) ? null : { num: num, original: raw, isFa: /[۰-۹]/.test(raw) };
+      if (isNaN(num)) { return null; }
+      return { num: num, original: raw, el: active, isFa: /[۰-۹]/.test(raw) };
     }
     var statsObs = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -486,7 +527,7 @@
         var stat = b.closest('.hero__stat');
         if (stat) stat.classList.add('is-counting');
         var num = target.num, isFa = target.isFa;
-        // Skip non-numeric (QC, R&D, OEM) — just shimmer
+        // Skip non-numeric values (e.g. QC, R&D) — just shimmer
         if (/^[0-9۰-۹]+$/.test(target.original)) {
           var start = 0, dur = 1200, t0 = null;
           function step(ts) {
@@ -494,9 +535,9 @@
             var p = Math.min((ts - t0) / dur, 1);
             var eased = 1 - Math.pow(1 - p, 3);
             var val = Math.round(start + (num - start) * eased);
-            b.textContent = isFa ? toFa(val) : val;
+            target.el.textContent = isFa ? toFa(val) : val;
             if (p < 1) requestAnimationFrame(step);
-            else b.textContent = target.original;
+            else target.el.textContent = target.original;
           }
           requestAnimationFrame(step);
         }

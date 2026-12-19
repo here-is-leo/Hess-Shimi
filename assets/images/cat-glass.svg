@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+<rect width="900" height="680" fill="#F2F6EE"/>
+<defs><pattern id="d" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(21,128,61,.14)"/></pattern></defs>
+<rect width="900" height="680" fill="url(#d)"/>
+<g transform="translate(330,220) scale(1.3)" fill="none" stroke="#15803D" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.9">
+<path d="M45 40 h150 v90 l-15 20 H60 L45 130 Z"/>
+<path d="M60 150 l-10 15 h110 l-10 -15"/>
+<path d="M70 70 v60 M100 70 v60 M130 70 v60 M160 70 v60"/>
+<path d="M120 210 v40 M105 250 h30"/>
+</g>
+<g fill="none" stroke="#BEDE00" stroke-width="6" stroke-linecap="round" opacity=".85">
+<path d="M700 130 q20 12 0 26 q-20 -14 0 -26Z" fill="rgba(190,222,0,.25)"/>
+<path d="M180 560 q26 16 0 34 q-26 -18 0 -34Z" fill="rgba(190,222,0,.25)"/>
+</g>
+</svg>
